@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2E7D32">
+    <title>Sembalun Smart-Connect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. CORE VARIABLES & RESET
+           ========================================= */
+        :root {
+            /* Palette Warna Sembalun Ecosystem */
+            --primary-dark: #1B5E20;
+            --primary: #2E7D32; /* Hijau Daun Dominan */
+            --primary-light: #4CAF50;
+            --primary-soft: #E8F5E9; /* Hijau Muda Highlight */
+            
+            --accent-blue: #0288D1; /* Data & Peta */
+            --accent-blue-soft: #E1F5FE;
+            
+            --accent-warning: #FBC02D; /* Peringatan/Kuota */
+            --accent-danger: #D32F2F;
+            
+            --text-main: #212121;
+            --text-secondary: #757575;
+            --text-light: #FFFFFF;
+            
+            --bg-app: #F1F8E9; /* Latar Belakang Global */
+            --bg-card: #FFFFFF;
+            
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.12);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 999px;
+            
+            --trans-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --trans-med: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, var(--bg-app) 0%, #DCEDC8 100%);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Mencegah scroll body, scroll ada di konten */
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 600; }
+        .text-sm { font-size: 12px; }
+        .text-xs { font-size: 10px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 24px; }
+        .text-white { color: var(--text-light); }
+        .text-primary { color: var(--primary); }
+        .text-sec { color: var(--text-secondary); }
+        .mt-2 { margin-top: 8px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .p-4 { padding: 16px; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .animate-fade { animation: fadeIn var(--trans-med) forwards; }
+        .animate-slide { animation: slideInRight var(--trans-med) forwards; }
+
+        /* Button Styles */
+        .btn {
+            border: none;
+            outline: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--trans-fast);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 22px; /* Kompensasi border */
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-float {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-lg);
+            z-index: 90;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Input Styles */
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #CFD8DC;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            transition: var(--trans-fast);
+            background: #FFFFFF;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-soft);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+           2. LAYOUT STRUCTURES
+           ========================================= */
+        
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 40px;
+        }
+
+        .splash-img {
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-app);
+            z-index: 900;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 32px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 360px;
+            border-top: 6px solid var(--primary);
+        }
+
+        /* App Shell */
+        #app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Header / App Bar */
+        .app-bar {
+            background: var(--primary-dark);
+            color: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: var(--shadow-md);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        .app-title { font-size: 18px; font-weight: 700; }
+        
+        .profile-btn {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .profile-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px; /* Space for bottom nav */
+            background: transparent;
+            scroll-behavior: smooth;
+        }
+
+        /* Section Handling */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Sub Pages (Overlays) */
+        .sub-page {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-app);
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sub-page-header {
+            background: white;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: var(--shadow-sm);
+            color: var(--primary-dark);
+        }
+
+        .back-btn {
+            font-size: 24px;
+            margin-right: 16px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .sub-page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 50;
+            padding-bottom: var(--safe-area-bottom);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9E9E9E;
+            font-size: 10px;
+            text-decoration: none;
+            width: 16%;
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        .nav-item svg {
+            width: 24px; height: 24px;
+            margin-bottom: 4px;
+            fill: currentColor;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            border-top: 3px solid var(--primary);
+        }
+
+        /* Toast/Snackbar */
+        #toast-container {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(33, 33, 33, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 13px;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+        #toast-container.show {
+            opacity: 1;
+        }
+
+        /* =========================================
+           3. COMPONENT SPECIFIC STYLES
+           ========================================= */
+        
+        /* Home Widgets */
+        .hero-widget {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+        
+        .stakeholder-card {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .stakeholder-icon {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        /* Quick Stats Scroll */
+        .stats-scroller {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding-bottom: 4px;
+            margin-bottom: 20px;
+        }
+        .stats-card {
+            min-width: 140px;
+            background: white;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+        .stats-value { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .stats-label { font-size: 11px; color: var(--text-secondary); }
+
+        /* Smart Planting */
+        .commodity-bar-bg {
+            background: #eee; height: 8px; border-radius: 4px; width: 100%; margin-top: 8px;
+        }
+        .commodity-bar-fill {
+            height: 100%; border-radius: 4px; transition: width 1s ease;
+        }
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+            margin-top: 10px;
+        }
+        .cal-day { padding: 8px 0; font-size: 12px; border-radius: 4px; }
+        .cal-day.active { background: var(--primary-soft); color: var(--primary); font-weight: bold; }
+        .cal-day.has-plan { border-bottom: 2px solid var(--primary); }
+
+        /* Harvest Radar (Map) */
+        .map-container {
+            width: 100%;
+            height: 400px;
+            background: #C8E6C9;
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 2px solid #81C784;
+        }
+        /* Simulasi Kontur Gunung dengan CSS */
+        .map-contour-1 { position: absolute; top: -50px; right: -50px; width: 300px; height: 300px; background: rgba(27,94,32,0.1); border-radius: 50%; }
+        .map-contour-2 { position: absolute; bottom: 20px; left: -20px; width: 200px; height: 200px; background: rgba(27,94,32,0.1); border-radius: 50%; }
+        
+        .map-pin {
+            position: absolute;
+            width: 24px; height: 24px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+        }
+        .map-pin.status-ready { border-color: var(--accent-warning); background: #FFF9C4; }
+        .map-pin.status-harvest { border-color: var(--primary); background: #DCEDC8; }
+
+        /* Marketplace */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .product-card-img {
+            width: 100%; height: 120px; background: #eee; border-radius: var(--radius-sm);
+            object-fit: cover;
+        }
+
+        /* Logistics Timeline */
+        .timeline { position: relative; padding-left: 20px; margin-top: 20px; }
+        .timeline-item { position: relative; padding-bottom: 24px; border-left: 2px solid #ddd; padding-left: 20px; }
+        .timeline-item:last-child { border-left: none; }
+        .timeline-dot {
+            position: absolute; left: -27px; top: 0;
+            width: 12px; height: 12px; background: #ddd; border-radius: 50%; border: 2px solid white;
+        }
+        .timeline-item.active .timeline-dot { background: var(--primary); transform: scale(1.2); }
+        .timeline-item.completed .timeline-dot { background: var(--primary); }
+        .timeline-item.completed { border-left-color: var(--primary); }
+
+        /* Eco Rewards */
+        .badge-display {
+            text-align: center; padding: 20px;
+        }
+        .badge-icon {
+            width: 80px; height: 80px; background: var(--accent-warning);
+            border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: white; box-shadow: 0 0 20px rgba(251, 192, 45, 0.4);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="splash-img">🌱</div>
+        <h1 style="font-size: 28px; margin-bottom: 10px; font-weight: 700; text-align: center;">Sembalun<br>Smart-Connect</h1>
+        <p style="text-align: center; font-size: 14px; opacity: 0.9; max-width: 280px; margin-bottom: 40px; line-height: 1.6;">
+            Revitalisasi kedaulatan ekonomi petani dan pariwisata Rinjani melalui ekosistem digital terpadu yang terhubung, adil, dan berkelanjutan.
+        </p>
+        <button class="btn" style="background: white; color: var(--primary); width: 100%; max-width: 280px;" onclick="goToLogin()">
+            Get Started
+        </button>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="hidden">
+        <div class="login-card animate-fade">
+            <h2 style="text-align: center; color: var(--primary); margin-bottom: 24px;">Selamat Datang</h2>
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="login-user" class="form-input" placeholder="Contoh: PetaniMaju">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="login-pass" class="form-input" placeholder="******">
+            </div>
+            <p id="login-error" style="color: red; font-size: 12px; margin-bottom: 16px; display: none;">Username dan password harus diisi.</p>
+            <button class="btn btn-primary w-full" onclick="handleLogin()">Login Masuk</button>
+            <p style="text-align: center; font-size: 11px; color: #999; margin-top: 16px;">
+                *Prototipe Aplikasi. Login tidak memerlukan server.
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell" class="hidden">
+        
+        <!-- Top App Bar -->
+        <div class="app-bar">
+            <div class="app-title" id="app-bar-title">Home</div>
+            <div class="profile-btn" onclick="openProfile()">
+                <span style="font-size: 18px;">👤</span>
+            </div>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="content-area" id="content-area">
+            
+            <!-- ================= HOME SECTION ================= -->
+            <div id="page-home" class="page-section active">
+                <div class="hero-widget animate-fade">
+                    <h2 style="font-size: 20px; margin-bottom: 8px;">Sembalun Smart-Connect</h2>
+                    <p style="font-size: 13px; opacity: 0.9;">
+                        Sebuah platform <b>Agri-Tourism Ecosystem</b> yang menghubungkan petani Sembalun, wisatawan Rinjani, hotel, dan pemdes dalam satu genggaman.
+                    </p>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-scroller" id="home-stats">
+                    <!-- Diisi via JS -->
+                </div>
+
+                <div class="mb-4 animate-fade" style="animation-delay: 0.1s;">
+                    <h3 class="text-lg font-bold mb-2 text-primary">Visi & Misi</h3>
+                    
+                    <div class="stakeholder-card">
+                        <div class="stakeholder-icon">👨‍🌾</div>
+                        <div>
+                            <div class="font-bold">Petani Berdaulat</div>
+                            <div class="text-xs text-sec">Mencegah harga jatuh lewat kuota tanam dan akses pasar langsung.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stakeholder-card">
+                        <div class="stakeholder-icon">🎒</div>
+                        <div>
+                            <div class="font-bold">Wisatawan</div>
+                            <div class="text-xs text-sec">Menemukan kebun petik asli (anti zonk) dan tracking aman.</div>
+                        </div>
+                    </div>
+
+                    <div class="stakeholder-card">
+                        <div class="stakeholder-icon">🏢</div>
+                        <div>
+                            <div class="font-bold">Industri & Hotel</div>
+                            <div class="text-xs text-sec">Pasokan logistik sayur segar grade A langsung dari ladang.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card animate-fade" style="animation-delay: 0.2s;">
+                    <h3 class="text-lg font-bold mb-2">Mengapa ini penting?</h3>
+                    <p class="text-sm text-sec" style="margin-bottom: 8px;">
+                        Sembalun menghadapi masalah hegemoni tengkulak, pola tanam ikut-ikutan yang bikin harga anjlok saat panen raya, dan sampah wisata.
+                    </p>
+                    <p class="text-sm text-sec">
+                        Aplikasi ini hadir sebagai solusi konkret untuk memotong rantai distribusi, transparansi harga, dan manajemen lingkungan.
+                    </p>
+                </div>
+                
+                <div style="height: 20px;"></div>
+            </div>
+
+            <!-- ================= SMART PLANTING SECTION ================= -->
+            <div id="page-planting" class="page-section">
+                <div class="card" style="background: var(--primary-soft); border: 1px solid var(--primary);">
+                    <p class="text-sm text-primary font-bold text-center">
+                        "Cegah oversupply. Tanam cerdas, harga pantas."
+                    </p>
+                </div>
+
+                <div class="grid gap-2 mt-4">
+                    <!-- Menu Card 1 -->
+                    <div class="card" onclick="openSubPage('sub-planting-quota')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Dashboard Kuota & Harga</div>
+                                <div class="text-xs text-sec">Lihat tren harga bawang & kentang</div>
+                            </div>
+                            <div class="text-xl">📊</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Menu Card 2 -->
+                    <div class="card" onclick="openSubPage('sub-planting-manage')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Kelola Rencana Tanam</div>
+                                <div class="text-xs text-sec">Input data agar terdata desa</div>
+                            </div>
+                            <div class="text-xl">📝</div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Card 3 -->
+                    <div class="card" onclick="openSubPage('sub-planting-cal')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Kalender Tanam</div>
+                                <div class="text-xs text-sec">Lihat jadwal dalam kalender</div>
+                            </div>
+                            <div class="text-xl">📅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= HARVEST RADAR SECTION ================= -->
+            <div id="page-radar" class="page-section">
+                <div class="card" style="background: var(--accent-blue-soft); border: 1px solid var(--accent-blue);">
+                    <p class="text-sm font-bold text-center" style="color: var(--accent-blue);">
+                        "Temukan kebun siap panen secara real-time."
+                    </p>
+                </div>
+
+                <div class="grid gap-2 mt-4">
+                    <div class="card" onclick="openSubPage('sub-radar-map')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Peta Kebun Aktif</div>
+                                <div class="text-xs text-sec">Visualisasi lokasi agrowisata</div>
+                            </div>
+                            <div class="text-xl">🗺️</div>
+                        </div>
+                    </div>
+                    <div class="card" onclick="openSubPage('sub-radar-mybooking')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Booking Saya</div>
+                                <div class="text-xs text-sec">Tiket masuk kebun yang dipesan</div>
+                            </div>
+                            <div class="text-xl">🎟️</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MARKETPLACE SECTION ================= -->
+            <div id="page-market" class="page-section">
+                <div class="card" style="background: #FFF3E0; border: 1px solid orange;">
+                    <p class="text-sm font-bold text-center" style="color: orange;">
+                        "B2B Marketplace: Dari ladang langsung ke Hub."
+                    </p>
+                </div>
+
+                <div class="grid gap-2 mt-4">
+                    <div class="card" onclick="openSubPage('sub-market-catalog')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Katalog Ready Stock</div>
+                                <div class="text-xs text-sec">Belanja komoditas grade A</div>
+                            </div>
+                            <div class="text-xl">🛒</div>
+                        </div>
+                    </div>
+                    <div class="card" onclick="openSubPage('sub-market-sell')" id="btn-petani-sell">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Buat Listing Petani</div>
+                                <div class="text-xs text-sec">Jual hasil panen ke Hub</div>
+                            </div>
+                            <div class="text-xl">💰</div>
+                        </div>
+                    </div>
+                    <div class="card" onclick="openSubPage('sub-market-contract')">
+                         <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Kontrak Rutin</div>
+                                <div class="text-xs text-sec">Langganan pasokan mingguan</div>
+                            </div>
+                            <div class="text-xl">🤝</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= LOGISTICS SECTION ================= -->
+            <div id="page-logistics" class="page-section">
+                <p class="text-sm text-sec text-center mb-4">Integrasi transportasi dari lereng gunung hingga gudang pembeli.</p>
+                
+                <div class="grid gap-2">
+                    <div class="card" onclick="openSubPage('sub-logistics-req')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Permintaan Jemput Panen</div>
+                                <div class="text-xs text-sec">Panggil driver gunung</div>
+                            </div>
+                            <div class="text-xl">🛻</div>
+                        </div>
+                    </div>
+                    <div class="card" onclick="openSubPage('sub-logistics-list')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Daftar Pengiriman</div>
+                                <div class="text-xs text-sec">Lacak status barang anda</div>
+                            </div>
+                            <div class="text-xl">📦</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <!-- ================= REWARD SECTION ================= -->
+             <div id="page-reward" class="page-section">
+                <div class="badge-display animate-fade">
+                    <div class="badge-icon" id="user-badge-icon">🌱</div>
+                    <h2 class="text-primary font-bold" id="user-badge-name">Pemula Hijau</h2>
+                    <p class="text-xl font-bold mt-2"><span id="user-points-display">0</span> SC</p>
+                    <p class="text-xs text-sec">Sembalun Coin</p>
+                </div>
+
+                <div class="grid gap-2 mt-4">
+                    <div class="card" onclick="openSubPage('sub-reward-claim')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Klaim Aksi Hijau</div>
+                                <div class="text-xs text-sec">Upload bukti aksi lingkungan</div>
+                            </div>
+                            <div class="text-xl">📸</div>
+                        </div>
+                    </div>
+                    <div class="card" onclick="openSubPage('sub-reward-redeem')">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-primary">Tukar Poin</div>
+                                <div class="text-xs text-sec">Dapatkan diskon di mitra</div>
+                            </div>
+                            <div class="text-xl">🎁</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- End Content Area -->
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav" id="bottom-nav">
+            <a href="#" class="nav-item active" data-target="page-home">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" data-target="page-planting">
+                <svg viewBox="0 0 24 24"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9-4.03-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9zm0-2c-3.87 0-7-3.13-7-7 3.87 0 7 3.13 7 7 3.87 0 7-3.13 7-7 3.87 0 7 3.13 7 7z"/><path d="M12 16c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"/></svg>
+                <span>Plant</span>
+            </a>
+            <a href="#" class="nav-item" data-target="page-radar">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                <span>Radar</span>
+            </a>
+            <a href="#" class="nav-item" data-target="page-market">
+                <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                <span>Market</span>
+            </a>
+            <a href="#" class="nav-item" data-target="page-logistics">
+                <svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                <span>Logistics</span>
+            </a>
+            <a href="#" class="nav-item" data-target="page-reward">
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <span>Eco</span>
+            </a>
+        </div>
+
+    </div> <!-- End App Shell -->
+
+    <!-- ================= SUB PAGES (FULL OVERLAYS) ================= -->
+
+    <!-- 1.1 Profile Page -->
+    <div id="sub-profile" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-profile')">←</span>
+            <span class="font-bold">Profil Pengguna</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="text-center mb-4">
+                <div style="width:80px; height:80px; background:var(--primary); border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:32px;">👤</div>
+                <h2 class="mt-2 font-bold text-lg" id="profile-username">User</h2>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Peran Utama</label>
+                    <select id="profile-role" class="form-select">
+                        <option value="Petani">Petani</option>
+                        <option value="Wisatawan">Wisatawan</option>
+                        <option value="Hotel">Hotel/Resto</option>
+                        <option value="Pemerintah">Pemerintah Desa</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-full" onclick="saveProfileRole()">Simpan Peran</button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Aktivitas Saya</h3>
+                <div id="profile-stats-list" class="mt-2">
+                    <!-- List activity -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Pengaturan</h3>
+                <div class="flex justify-between items-center mt-2">
+                    <span>Mode Hijau Gelap</span>
+                    <input type="checkbox" id="dark-mode-toggle">
+                </div>
+            </div>
+
+            <button class="btn btn-danger w-full mt-4" onclick="handleLogout()">Logout Keluar</button>
+        </div>
+    </div>
+
+    <!-- 2.1 Sub Planting Quota -->
+    <div id="sub-planting-quota" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-planting-quota')">←</span>
+            <span class="font-bold">Kuota & Prediksi</span>
+        </div>
+        <div class="sub-page-content" id="quota-container">
+            <!-- Dynamic Quota List -->
+        </div>
+        <!-- Price Overlay (Simulated) -->
+        <div id="price-overlay" class="hidden" style="position:fixed; bottom:0; left:0; width:100%; background:white; padding:20px; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); z-index: 100;">
+            <div class="flex justify-between mb-4">
+                <h3 class="font-bold" id="price-title">Analisis Harga</h3>
+                <span onclick="document.getElementById('price-overlay').classList.add('hidden')" style="cursor:pointer; font-size:20px;">✕</span>
+            </div>
+            <canvas id="price-chart" style="width:100%; height:150px; background:#f9f9f9; margin-bottom:10px;"></canvas>
+            <p class="text-sm text-sec" id="price-analysis">Analisis...</p>
+        </div>
+    </div>
+
+    <!-- 2.2 Sub Planting Manage -->
+    <div id="sub-planting-manage" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-planting-manage')">←</span>
+            <span class="font-bold">Rencana Tanam</span>
+        </div>
+        <div class="sub-page-content">
+            <div id="plans-list" class="mb-20"></div>
+            <button class="btn btn-float" onclick="document.getElementById('modal-add-plan').classList.remove('hidden')">+</button>
+        </div>
+        <!-- Modal Add Plan -->
+        <div id="modal-add-plan" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:110; display:flex; align-items:flex-end;">
+            <div style="background:white; width:100%; padding:20px; border-radius: 20px 20px 0 0; max-height:80vh; overflow-y:auto;">
+                <h3 class="font-bold mb-4">Tambah Rencana Tanam</h3>
+                <div class="form-group">
+                    <label class="form-label">Komoditas</label>
+                    <select id="plan-comm" class="form-select">
+                        <option value="Bawang Putih">Bawang Putih</option>
+                        <option value="Kentang">Kentang</option>
+                        <option value="Tomat">Tomat</option>
+                        <option value="Stroberi">Stroberi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lokasi Lahan</label>
+                    <input type="text" id="plan-loc" class="form-input" placeholder="Contoh: Blok A5 Bukit">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tanggal Tanam</label>
+                    <input type="date" id="plan-date" class="form-input">
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-outline w-full" onclick="document.getElementById('modal-add-plan').classList.add('hidden')">Batal</button>
+                    <button class="btn btn-primary w-full" onclick="submitPlan()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2.3 Sub Planting Cal -->
+    <div id="sub-planting-cal" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-planting-cal')">←</span>
+            <span class="font-bold">Kalender Tani</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="card">
+                <h3 class="text-center font-bold mb-2" id="cal-month-year">November 2025</h3>
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+            <div id="cal-events" class="mt-4"></div>
+        </div>
+    </div>
+
+    <!-- 3.1 Sub Radar Map -->
+    <div id="sub-radar-map" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-radar-map')">←</span>
+            <span class="font-bold">Peta Agrowisata</span>
+        </div>
+        <div class="sub-page-content" style="padding:0;">
+            <div class="p-4 bg-white shadow-sm sticky top-0 z-10 flex gap-2 overflow-x-auto">
+                <button class="btn btn-outline text-xs py-1 px-2" onclick="filterMap('all')">Semua</button>
+                <button class="btn btn-outline text-xs py-1 px-2" onclick="filterMap('ready')">Siap Petik</button>
+                <button class="btn btn-outline text-xs py-1 px-2" onclick="filterMap('soon')">Panen 7 Hari</button>
+            </div>
+            <div class="p-4">
+                <div class="map-container" id="map-container">
+                    <div class="map-contour-1"></div>
+                    <div class="map-contour-2"></div>
+                    <!-- Pins rendered via JS -->
+                </div>
+                <h3 class="font-bold mb-2">Daftar Kebun</h3>
+                <div id="farm-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3.2 Sub Farm Detail & Booking (Overlay on top of everything when clicked) -->
+    <div id="sub-farm-detail" class="sub-page hidden" style="z-index: 120;">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="document.getElementById('sub-farm-detail').classList.add('hidden')">←</span>
+            <span class="font-bold">Detail Kebun</span>
+        </div>
+        <div class="sub-page-content" id="farm-detail-content">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- 3.3 Booking Saya -->
+    <div id="sub-radar-mybooking" class="sub-page hidden">
+        <div class="sub-page-header">
+             <span class="back-btn" onclick="closeSubPage('sub-radar-mybooking')">←</span>
+            <span class="font-bold">Tiket Saya</span>
+        </div>
+        <div class="sub-page-content" id="my-booking-list"></div>
+    </div>
+
+    <!-- 4.1 Market Catalog -->
+    <div id="sub-market-catalog" class="sub-page hidden">
+         <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-market-catalog')">←</span>
+            <span class="font-bold">Katalog B2B</span>
+        </div>
+        <div class="sub-page-content">
+            <input type="text" placeholder="Cari komoditas..." class="form-input mb-4" onkeyup="searchProduct(this.value)">
+            <div class="product-grid" id="market-list"></div>
+        </div>
+    </div>
+
+    <!-- 4.2 Market Sell (Petani Only) -->
+    <div id="sub-market-sell" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-market-sell')">←</span>
+            <span class="font-bold">Listing Baru</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Komoditas</label>
+                    <input type="text" id="sell-name" class="form-input" placeholder="Misal: Bawang Putih Kating">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Grade</label>
+                    <select id="sell-grade" class="form-select">
+                        <option value="A">Grade A (Super)</option>
+                        <option value="B">Grade B (Standar)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Stok (Kg)</label>
+                    <input type="number" id="sell-stock" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Harga per Kg (Rp)</label>
+                    <input type="number" id="sell-price" class="form-input">
+                </div>
+                <button class="btn btn-primary w-full" onclick="submitProduct()">Tayangkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5.1 Logistics Req -->
+    <div id="sub-logistics-req" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-logistics-req')">←</span>
+            <span class="font-bold">Jemput Panen</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Lokasi Penjemputan</label>
+                    <select class="form-select">
+                        <option>Blok Sembalun Bumbung</option>
+                        <option>Blok Sembalun Lawang</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estimasi Berat (Kg)</label>
+                    <input type="number" class="form-input" id="log-weight">
+                </div>
+                <button class="btn btn-primary w-full" onclick="submitLogisticsReq()">Panggil Driver Gunung</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5.2 Logistics List & Detail -->
+    <div id="sub-logistics-list" class="sub-page hidden">
+         <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-logistics-list')">←</span>
+            <span class="font-bold">Lacak Pengiriman</span>
+        </div>
+        <div class="sub-page-content" id="logistics-container"></div>
+    </div>
+
+    <!-- 6.1 Reward Claim -->
+    <div id="sub-reward-claim" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-reward-claim')">←</span>
+            <span class="font-bold">Klaim Aksi</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="card">
+                <h3 class="font-bold">Bawa Turun Sampah</h3>
+                <p class="text-xs text-sec mb-2">Poin: 50 SC</p>
+                <button class="btn btn-outline w-full" onclick="claimPoint(50, 'Bawa Turun Sampah')">Upload Bukti & Klaim</button>
+            </div>
+             <div class="card">
+                <h3 class="font-bold">Belanja Pakai Tas Kain</h3>
+                <p class="text-xs text-sec mb-2">Poin: 20 SC</p>
+                <button class="btn btn-outline w-full" onclick="claimPoint(20, 'Belanja Tas Kain')">Upload Bukti & Klaim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6.2 Reward Redeem -->
+    <div id="sub-reward-redeem" class="sub-page hidden">
+        <div class="sub-page-header">
+            <span class="back-btn" onclick="closeSubPage('sub-reward-redeem')">←</span>
+            <span class="font-bold">Katalog Reward</span>
+        </div>
+        <div class="sub-page-content">
+            <div class="card">
+                <div class="flex justify-between">
+                    <div class="font-bold">Diskon 10% Kopi Sembalun</div>
+                    <div class="text-primary font-bold">100 SC</div>
+                </div>
+                <button class="btn btn-primary w-full mt-2" onclick="redeemPoint(100, 'Voucher Kopi')">Tukar</button>
+            </div>
+             <div class="card">
+                <div class="flex justify-between">
+                    <div class="font-bold">Tiket Petik Stroberi Gratis</div>
+                    <div class="text-primary font-bold">300 SC</div>
+                </div>
+                <button class="btn btn-primary w-full mt-2" onclick="redeemPoint(300, 'Tiket Stroberi')">Tukar</button>
+            </div>
+            <div class="mt-4">
+                <h3 class="font-bold mb-2">Voucher Saya</h3>
+                <div id="redeem-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        /* =========================================
+           1. STATE & DATA INIT
+           ========================================= */
+        
+        const APP_ID = 'ssc_app_v1';
+        const LS = localStorage;
+
+        // Initial Data Seeding
+        function initData() {
+            if (!LS.getItem(APP_ID + '_init')) {
+                // Users
+                LS.setItem('ssc_user_role', 'Petani');
+                LS.setItem('ssc_points_user', '120');
+                
+                // Plans (Smart Planting)
+                const plans = [
+                    {id: 1, comm: 'Bawang Putih', loc: 'Blok A', date: '2025-10-01', harvest: '2026-01-15', status: 'Aktif'},
+                    {id: 2, comm: 'Kentang', loc: 'Lembah B', date: '2025-11-05', harvest: '2026-02-20', status: 'Aktif'}
+                ];
+                LS.setItem('ssc_plans', JSON.stringify(plans));
+
+                // Farms (Radar)
+                const farms = [
+                    {id: 1, name: 'Kebun Pak Budi', type: 'Stroberi', status: 'ready', lat: 30, lng: 40, desc: 'Stroberi manis organik.', price: 15000},
+                    {id: 2, name: 'Ladang Sayur Rinjani', type: 'Wortel', status: 'growing', lat: 60, lng: 70, desc: 'Masih masa pertumbuhan.', price: 0},
+                    {id: 3, name: 'Green House Tomat', type: 'Tomat', status: 'soon', lat: 45, lng: 20, desc: 'Panen raya minggu depan.', price: 10000}
+                ];
+                LS.setItem('ssc_farms', JSON.stringify(farms));
+
+                // Products (Marketplace)
+                const products = [
+                    {id: 1, name: 'Bawang Putih Sembalun (Super)', grade: 'A', price: 35000, stock: 500, hub: 'Hub Utara'},
+                    {id: 2, name: 'Kentang Granola', grade: 'AB', price: 12000, stock: 1200, hub: 'Hub Tengah'},
+                    {id: 3, name: 'Paprika Merah', grade: 'A', price: 40000, stock: 100, hub: 'Hub Selatan'}
+                ];
+                LS.setItem('ssc_products', JSON.stringify(products));
+
+                // Logistics
+                const logistics = [
+                    {id: 'LOG-001', item: 'Bawang Putih 500kg', status: 2, history: [
+                        {stat: 'Request', time: '10 Nov 08:00'}, {stat: 'Picked Up', time: '10 Nov 10:00'}, {stat: 'At Hub', time: '10 Nov 13:00'}
+                    ]}
+                ];
+                LS.setItem('ssc_logistics', JSON.stringify(logistics));
+                
+                // Bookings & Redeems
+                LS.setItem('ssc_bookings', '[]');
+                LS.setItem('ssc_redeems', '[]');
+
+                LS.setItem(APP_ID + '_init', 'true');
+            }
+        }
+
+        /* =========================================
+           2. HELPER FUNCTIONS
+           ========================================= */
+        
+        function getEl(id) { return document.getElementById(id); }
+        
+        function showToast(msg, isError = false) {
+            const t = getEl('toast-container');
+            t.innerText = msg;
+            t.style.background = isError ? '#D32F2F' : 'rgba(33,33,33,0.9)';
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        /* =========================================
+           3. NAVIGATION & ROUTING
+           ========================================= */
+        
+        function initApp() {
+            initData();
+            const isLoggedIn = LS.getItem('ssc_logged_in');
+            
+            if (isLoggedIn === 'true') {
+                getEl('splash-screen').classList.add('hidden');
+                getEl('app-shell').classList.remove('hidden');
+                updateHomeStats();
+            } else {
+                // Show Splash
+            }
+        }
+
+        function goToLogin() {
+            getEl('splash-screen').classList.add('hidden');
+            getEl('login-screen').classList.remove('hidden');
+        }
+
+        function handleLogin() {
+            const u = getEl('login-user').value;
+            const p = getEl('login-pass').value;
+            
+            if (u && p) {
+                LS.setItem('ssc_logged_in', 'true');
+                LS.setItem('ssc_username', u);
+                getEl('login-screen').classList.add('hidden');
+                getEl('app-shell').classList.remove('hidden');
+                updateHomeStats();
+            } else {
+                getEl('login-error').style.display = 'block';
+            }
+        }
+
+        function handleLogout() {
+            LS.removeItem('ssc_logged_in');
+            location.reload();
+        }
+
+        // Bottom Nav Handling
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page-section');
+        const appTitle = getEl('app-bar-title');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Update Nav UI
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active'); // This uses currentTarget or equivalent via closure if not cautious, but loop variable is safe in modern JS
+
+                // Switch Page
+                const targetId = item.getAttribute('data-target');
+                pages.forEach(p => p.classList.remove('active'));
+                getEl(targetId).classList.add('active');
+
+                // Update Title & Trigger inits
+                const label = item.querySelector('span').innerText;
+                appTitle.innerText = label;
+
+                if(targetId === 'page-home') updateHomeStats();
+                if(targetId === 'page-planting') initPlanting();
+                if(targetId === 'page-radar') initRadar();
+                if(targetId === 'page-market') initMarket();
+                if(targetId === 'page-logistics') initLogistics();
+                if(targetId === 'page-reward') initReward();
+            });
+        });
+
+        // Sub Page System
+        function openSubPage(id) {
+            getEl(id).classList.remove('hidden');
+            getEl(id).classList.add('animate-slide');
+            
+            // Specific init triggers
+            if(id === 'sub-planting-quota') renderQuotas();
+            if(id === 'sub-planting-manage') renderPlans();
+            if(id === 'sub-planting-cal') renderCalendar();
+            if(id === 'sub-radar-map') renderMap();
+            if(id === 'sub-radar-mybooking') renderMyBookings();
+            if(id === 'sub-market-catalog') renderMarket();
+            if(id === 'sub-logistics-list') renderLogisticsList();
+            if(id === 'sub-reward-redeem') renderRedeems();
+        }
+
+        function closeSubPage(id) {
+            getEl(id).classList.add('hidden');
+        }
+
+        /* =========================================
+           4. FEATURE LOGIC
+           ========================================= */
+
+        /* --- HOME --- */
+        function updateHomeStats() {
+            const plans = JSON.parse(LS.getItem('ssc_plans') || '[]');
+            const farms = JSON.parse(LS.getItem('ssc_farms') || '[]');
+            const points = LS.getItem('ssc_points_user') || '0';
+            const products = JSON.parse(LS.getItem('ssc_products') || '[]');
+
+            const html = `
+                <div class="stats-card">
+                    <div class="stats-value text-primary">${plans.length}</div>
+                    <div class="stats-label">Rencana Tanam</div>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-value text-accent-warning">${farms.filter(f=>f.status==='ready').length}</div>
+                    <div class="stats-label">Kebun Panen</div>
+                </div>
+                 <div class="stats-card">
+                    <div class="stats-value" style="color:orange">${products.length}</div>
+                    <div class="stats-label">Produk Ready</div>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-value text-primary">${points}</div>
+                    <div class="stats-label">SC Poin</div>
+                </div>
+            `;
+            getEl('home-stats').innerHTML = html;
+        }
+
+        /* --- PROFILE --- */
+        function openProfile() {
+            getEl('sub-profile').classList.remove('hidden');
+            getEl('profile-username').innerText = LS.getItem('ssc_username') || 'User';
+            getEl('profile-role').value = LS.getItem('ssc_user_role') || 'Petani';
+            
+            // Render Activity Stats
+            const bookings = JSON.parse(LS.getItem('ssc_bookings') || '[]').length;
+            const redeems = JSON.parse(LS.getItem('ssc_redeems') || '[]').length;
+            
+            getEl('profile-stats-list').innerHTML = `
+                <div class="flex justify-between p-2 border-b"><span class="text-sec">Booking Kebun</span> <b>${bookings}x</b></div>
+                <div class="flex justify-between p-2 border-b"><span class="text-sec">Klaim Reward</span> <b>${redeems}x</b></div>
+            `;
+        }
+
+        function saveProfileRole() {
+            const role = getEl('profile-role').value;
+            LS.setItem('ssc_user_role', role);
+            showToast('Peran disimpan');
+            
+            // Adjust UI based on role (Simple example)
+            if(role !== 'Petani') {
+                getEl('btn-petani-sell').style.display = 'none';
+            } else {
+                getEl('btn-petani-sell').style.display = 'flex';
+            }
+        }
+
+        /* --- SMART PLANTING --- */
+        function initPlanting() { /* Hook placeholder */ }
+
+        function renderQuotas() {
+            const comms = ['Bawang Putih', 'Kentang', 'Tomat', 'Stroberi'];
+            let html = '';
+            comms.forEach(c => {
+                // Dummy calculation logic
+                let percent = Math.floor(Math.random() * 60) + 30; 
+                if(c === 'Bawang Putih') percent = 92; // Demo alert scenario
+                
+                let color = 'var(--primary)';
+                if(percent > 70) color = 'var(--accent-warning)';
+                if(percent > 90) color = 'var(--accent-danger)';
+
+                html += `
+                <div class="card">
+                    <div class="flex justify-between">
+                        <div class="font-bold">${c}</div>
+                        <button class="btn btn-outline text-xs py-1 px-2" onclick="showPrice('${c}', ${percent})">Cek Harga</button>
+                    </div>
+                    <div class="text-xs text-sec mt-1">Kuota Bulan Ini: ${percent}%</div>
+                    <div class="commodity-bar-bg">
+                        <div class="commodity-bar-fill" style="width:${percent}%; background:${color};"></div>
+                    </div>
+                </div>`;
+            });
+            getEl('quota-container').innerHTML = html;
+        }
+
+        function showPrice(comm, quota) {
+            getEl('price-overlay').classList.remove('hidden');
+            getEl('price-title').innerText = 'Tren Harga: ' + comm;
+            
+            const analysis = quota > 90 
+                ? "⚠️ BAHAYA: Kuota hampir penuh. Prediksi harga panen akan TURUN drastis. Disarankan tunda tanam." 
+                : "✅ AMAN: Kuota masih longgar. Prediksi harga stabil cenderung NAIK.";
+            
+            getEl('price-analysis').innerText = analysis;
+            
+            // Canvas Draw
+            const cvs = getEl('price-chart');
+            const ctx = cvs.getContext('2d');
+            cvs.width = cvs.offsetWidth; 
+            cvs.height = cvs.offsetHeight;
+            ctx.clearRect(0,0,cvs.width, cvs.height);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, cvs.height/2);
+            for(let i=0; i<cvs.width; i+=20) {
+                let y = cvs.height/2 - Math.random()*40 + 20;
+                if (quota > 90) y += i/5; // Trend turun (y naik di canvas)
+                else y -= i/5; // Trend naik
+                ctx.lineTo(i, y);
+            }
+            ctx.strokeStyle = quota > 90 ? 'red' : 'green';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function renderPlans() {
+            const plans = JSON.parse(LS.getItem('ssc_plans') || '[]');
+            let html = '';
+            plans.forEach(p => {
+                html += `
+                <div class="card">
+                    <div class="flex justify-between">
+                        <div class="font-bold text-primary">${p.comm}</div>
+                        <div class="text-xs bg-gray-200 px-2 py-1 rounded">${p.status}</div>
+                    </div>
+                    <div class="text-sm mt-1">Lokasi: ${p.loc}</div>
+                    <div class="text-xs text-sec mt-1">Panen: ${p.harvest}</div>
+                </div>`;
+            });
+            getEl('plans-list').innerHTML = html;
+        }
+
+        function submitPlan() {
+            const c = getEl('plan-comm').value;
+            const l = getEl('plan-loc').value;
+            const d = getEl('plan-date').value;
+            
+            if(c && l && d) {
+                const plans = JSON.parse(LS.getItem('ssc_plans') || '[]');
+                plans.push({
+                    id: Date.now(), comm: c, loc: l, date: d, harvest: '2026-03-01', status: 'Baru'
+                });
+                LS.setItem('ssc_plans', JSON.stringify(plans));
+                showToast('Rencana Tanam Disimpan');
+                getEl('modal-add-plan').classList.add('hidden');
+                renderPlans();
+                
+                // Simulate Warning
+                if(c === 'Bawang Putih') {
+                    setTimeout(() => alert('Peringatan: Kuota Bawang Putih >90%. Risiko harga jatuh!'), 500);
+                }
+            }
+        }
+
+        function renderCalendar() {
+            const grid = getEl('calendar-grid');
+            grid.innerHTML = '';
+            for(let i=1; i<=30; i++) {
+                const div = document.createElement('div');
+                div.className = 'cal-day ' + (i===15 ? 'has-plan active' : '');
+                div.innerText = i;
+                div.onclick = () => {
+                    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+                    div.classList.add('active');
+                    getEl('cal-events').innerHTML = i===15 
+                        ? '<div class="card p-2 text-sm"><b>Panen Bawang</b><br>Blok A</div>' 
+                        : '<div class="text-center text-sec text-xs">Tidak ada agenda</div>';
+                };
+                grid.appendChild(div);
+            }
+        }
+
+        /* --- RADAR / MAP --- */
+        function initRadar() { }
+
+        function renderMap() {
+            const container = getEl('map-container');
+            // Hapus pin lama (sisakan contour)
+            const pins = container.querySelectorAll('.map-pin');
+            pins.forEach(p => p.remove());
+            
+            const farms = JSON.parse(LS.getItem('ssc_farms') || '[]');
+            const list = getEl('farm-list');
+            list.innerHTML = '';
+
+            farms.forEach(f => {
+                // Render Pin
+                const pin = document.createElement('div');
+                pin.className = `map-pin status-${f.status}`;
+                pin.style.left = f.lng + '%';
+                pin.style.top = f.lat + '%';
+                pin.innerHTML = '📍';
+                pin.onclick = () => openFarmDetail(f);
+                container.appendChild(pin);
+
+                // Render List Item
+                const item = document.createElement('div');
+                item.className = 'card flex items-center gap-4';
+                item.innerHTML = `
+                    <div style="width:40px; height:40px; background:#eee; border-radius:50%; display:flex; align-items:center; justify-content:center;">🚜</div>
+                    <div style="flex:1;">
+                        <div class="font-bold">${f.name}</div>
+                        <div class="text-xs text-sec">${f.type} • ${f.status === 'ready' ? 'Siap Panen' : 'Tumbuh'}</div>
+                    </div>
+                    <button class="btn btn-outline py-1 px-3 text-xs">Lihat</button>
+                `;
+                item.onclick = () => openFarmDetail(f);
+                list.appendChild(item);
+            });
+        }
+
+        function openFarmDetail(f) {
+            const detail = getEl('sub-farm-detail');
+            detail.classList.remove('hidden');
+            
+            getEl('farm-detail-content').innerHTML = `
+                <div style="background:gray; height:150px; width:100%; border-radius:8px; margin-bottom:16px; display:flex; align-items:center; justify-content:center; color:white;">Foto Kebun Dummy</div>
+                <h2 class="text-xl font-bold text-primary">${f.name}</h2>
+                <p class="text-sm text-sec mb-4">${f.desc}</p>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-white p-2 rounded shadow-sm border text-center">
+                        <div class="text-xs text-sec">Komoditas</div>
+                        <div class="font-bold">${f.type}</div>
+                    </div>
+                    <div class="bg-white p-2 rounded shadow-sm border text-center">
+                        <div class="text-xs text-sec">Tiket Masuk</div>
+                        <div class="font-bold">${f.price > 0 ? formatRupiah(f.price) : 'Gratis'}</div>
+                    </div>
+                </div>
+
+                <h3 class="font-bold mb-2">Booking Tiket Petik</h3>
+                <div class="card">
+                    <div class="form-group">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" id="book-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jumlah Orang</label>
+                        <input type="number" id="book-pax" class="form-input" value="1">
+                    </div>
+                    <button class="btn btn-primary w-full" onclick="submitBooking('${f.name}')">Pesan Sekarang</button>
+                </div>
+            `;
+        }
+
+        function submitBooking(farmName) {
+            const date = getEl('book-date').value;
+            const pax = getEl('book-pax').value;
+            if(date) {
+                const bookings = JSON.parse(LS.getItem('ssc_bookings'));
+                bookings.push({farm: farmName, date: date, pax: pax, status: 'Confirmed'});
+                LS.setItem('ssc_bookings', JSON.stringify(bookings));
+                showToast('Booking Berhasil!');
+                getEl('sub-farm-detail').classList.add('hidden');
+            } else {
+                showToast('Pilih tanggal dulu', true);
+            }
+        }
+
+        function renderMyBookings() {
+             const bookings = JSON.parse(LS.getItem('ssc_bookings') || '[]');
+             const container = getEl('my-booking-list');
+             container.innerHTML = '';
+             if(bookings.length === 0) container.innerHTML = '<p class="text-center text-sec mt-10">Belum ada booking.</p>';
+             
+             bookings.forEach(b => {
+                 container.innerHTML += `
+                 <div class="card border-l-4 border-primary">
+                    <div class="font-bold text-lg">${b.farm}</div>
+                    <div class="text-sm">📅 ${b.date} • 👤 ${b.pax} Orang</div>
+                    <div class="mt-2 text-xs bg-green-100 text-green-800 inline-block px-2 py-1 rounded">${b.status}</div>
+                 </div>`;
+             });
+        }
+
+        /* --- MARKETPLACE --- */
+        function initMarket() {}
+
+        function renderMarket() {
+            const products = JSON.parse(LS.getItem('ssc_products') || '[]');
+            const list = getEl('market-list');
+            list.innerHTML = '';
+            
+            products.forEach(p => {
+                list.innerHTML += `
+                <div class="card p-0" onclick="buyProduct('${p.name}')">
+                    <div class="product-card-img"></div>
+                    <div class="p-2">
+                        <div class="font-bold text-sm truncate">${p.name}</div>
+                        <div class="text-xs text-sec mb-1">Grade ${p.grade} • ${p.hub}</div>
+                        <div class="font-bold text-primary">${formatRupiah(p.price)}/kg</div>
+                        <div class="text-xs text-right mt-1 text-sec">Stok: ${p.stock}kg</div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function buyProduct(name) {
+            if(confirm('Buat Purchase Order (B2B) untuk ' + name + '?')) {
+                // Create Logicstics Entry
+                const log = JSON.parse(LS.getItem('ssc_logistics'));
+                log.push({
+                    id: 'PO-' + Math.floor(Math.random()*1000),
+                    item: name,
+                    status: 0, // Baru
+                    history: [{stat: 'PO Created', time: new Date().toLocaleDateString()}]
+                });
+                LS.setItem('ssc_logistics', JSON.stringify(log));
+                showToast('Purchase Order Dibuat! Cek Logistik.');
+            }
+        }
+
+        function submitProduct() {
+            const name = getEl('sell-name').value;
+            const price = getEl('sell-price').value;
+            const stock = getEl('sell-stock').value;
+            
+            if(name && price) {
+                const p = JSON.parse(LS.getItem('ssc_products'));
+                p.push({
+                    id: Date.now(), name: name, grade: getEl('sell-grade').value, price: price, stock: stock, hub: 'Hub Petani'
+                });
+                LS.setItem('ssc_products', JSON.stringify(p));
+                showToast('Listing Tayang!');
+                closeSubPage('sub-market-sell');
+                renderMarket();
+            }
+        }
+
+        /* --- LOGISTICS --- */
+        function initLogistics() {}
+
+        function renderLogisticsList() {
+            const logs = JSON.parse(LS.getItem('ssc_logistics') || '[]');
+            const con = getEl('logistics-container');
+            con.innerHTML = '';
+            
+            const statusText = ['Menunggu Driver', 'Ke Hub Sortir', 'Di Hub', 'Otw Pembeli', 'Terkirim'];
+            
+            logs.forEach((l, idx) => {
+                const currentStat = statusText[l.status] || 'Unknown';
+                let timelineHTML = '';
+                l.history.forEach(h => {
+                    timelineHTML += `
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot"></div>
+                        <div class="text-xs font-bold">${h.stat}</div>
+                        <div class="text-xs text-sec">${h.time}</div>
+                    </div>`;
+                });
+
+                // Tombol simulasi next step
+                const nextBtn = l.status < 4 
+                    ? `<button class="btn btn-primary w-full mt-2 text-xs" onclick="advanceLogistics(${idx})">Update Status (Simulasi)</button>` 
+                    : '<div class="text-center text-green-600 font-bold text-xs mt-2">Selesai</div>';
+
+                con.innerHTML += `
+                <div class="card">
+                    <div class="flex justify-between border-b pb-2 mb-2">
+                        <span class="font-bold">${l.id}</span>
+                        <span class="text-primary text-xs font-bold">${currentStat}</span>
+                    </div>
+                    <div class="font-bold mb-2">${l.item}</div>
+                    <div class="timeline">
+                        ${timelineHTML}
+                        <div class="timeline-item active">
+                            <div class="timeline-dot"></div>
+                            <div class="text-xs text-sec">Proses Selanjutnya...</div>
+                        </div>
+                    </div>
+                    ${nextBtn}
+                </div>`;
+            });
+        }
+
+        function advanceLogistics(idx) {
+            const logs = JSON.parse(LS.getItem('ssc_logistics'));
+            if(logs[idx].status < 4) {
+                logs[idx].status++;
+                const steps = ['Driver Menjemput', 'Tiba di Hub', 'QC Selesai', 'Dikirim Kurir', 'Diterima'];
+                logs[idx].history.push({
+                    stat: steps[logs[idx].status-1],
+                    time: new Date().toLocaleTimeString()
+                });
+                LS.setItem('ssc_logistics', JSON.stringify(logs));
+                renderLogisticsList();
+                showToast('Status Diupdate');
+            }
+        }
+
+        /* --- ECO REWARDS --- */
+        function initReward() {
+            const pts = parseInt(LS.getItem('ssc_points_user') || '0');
+            getEl('user-points-display').innerText = pts;
+            
+            let badge = "Pemula Hijau";
+            if(pts > 100) badge = "Eco Traveler";
+            if(pts > 500) badge = "Green Ranger";
+            getEl('user-badge-name').innerText = badge;
+        }
+
+        function claimPoint(amount, action) {
+            if(confirm(`Upload bukti untuk "${action}"? (Simulasi)`)) {
+                let pts = parseInt(LS.getItem('ssc_points_user') || '0');
+                pts += amount;
+                LS.setItem('ssc_points_user', pts);
+                showToast(`+${amount} SC Berhasil Diklaim!`);
+                closeSubPage('sub-reward-claim');
+                initReward();
+            }
+        }
+
+        function redeemPoint(cost, item) {
+            let pts = parseInt(LS.getItem('ssc_points_user') || '0');
+            if(pts >= cost) {
+                pts -= cost;
+                LS.setItem('ssc_points_user', pts);
+                
+                const redeems = JSON.parse(LS.getItem('ssc_redeems') || '[]');
+                redeems.push({item: item, code: 'V-' + Math.floor(Math.random()*10000), date: new Date().toLocaleDateString()});
+                LS.setItem('ssc_redeems', JSON.stringify(redeems));
+                
+                showToast('Berhasil Tukar!');
+                initReward();
+                renderRedeems();
+            } else {
+                showToast('Poin tidak cukup!', true);
+            }
+        }
+
+        function renderRedeems() {
+            const redeems = JSON.parse(LS.getItem('ssc_redeems') || '[]');
+            const div = getEl('redeem-history');
+            div.innerHTML = '';
+            redeems.forEach(r => {
+                div.innerHTML += `
+                <div class="card bg-gray-50 border border-dashed border-gray-400">
+                    <div class="font-bold">${r.item}</div>
+                    <div class="text-xl font-mono text-center my-2 tracking-widest bg-white p-1">${r.code}</div>
+                    <div class="text-xs text-center text-sec">Tunjukkan ke kasir (${r.date})</div>
+                </div>`;
+            });
+        }
+
+        // Start App
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
